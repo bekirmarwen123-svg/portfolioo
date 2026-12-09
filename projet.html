@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Video Analyzer</title>
+
+    <link rel="stylesheet" href="projet.css">
+    <script src="projet.js" defer></script>
+</head>
+
+<body>
+
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            <div class="logo-icon">AI</div>
+            <span>AI Video Analyzer</span>
+        </div>
+
+        <nav>
+            <a href="#accueil">Accueil</a>
+            <a href="#analyse">Analyser</a>
+            <a href="#fonctionnement">Fonctionnement</a>
+        </nav>
+
+    </header>
+
+
+    <!-- =========================
+         HERO
+    ========================== -->
+
+    <section id="accueil" class="hero">
+
+        <div class="hero-content">
+
+            <div class="badge">
+                AI VIDEO DETECTION
+            </div>
+
+            <h1>
+                Votre vidéo est-elle
+                <span>générée par IA ?</span>
+            </h1>
+
+            <p>
+                Importez une vidéo et analysez ses frames
+                pour obtenir une estimation de la probabilité
+                qu'elle ait été générée ou modifiée par une IA.
+            </p>
+
+            <a href="#analyse" class="main-button">
+                Commencer l'analyse
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         ANALYSE
+    ========================== -->
+
+    <section id="analyse" class="analysis-section">
+
+        <div class="section-title">
+
+            <span>01</span>
+
+            <h2>
+                Analyser une vidéo
+            </h2>
+
+            <p>
+                Sélectionnez une vidéo depuis votre ordinateur.
+            </p>
+
+        </div>
+
+
+        <div class="upload-container">
+
+            <!-- UPLOAD -->
+
+            <div class="upload-zone" id="uploadZone">
+
+                <div class="upload-icon">
+                    🎬
+                </div>
+
+                <h3>
+                    Déposez votre vidéo ici
+                </h3>
+
+                <p>
+                    ou sélectionnez un fichier
+                </p>
+
+                <label for="videoInput" class="file-button">
+                    Choisir une vidéo
+                </label>
+
+                <input type="file" id="videoInput" accept="video/*" hidden>
+
+                <div class="formats">
+                    MP4 • MOV • AVI • WEBM
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATIONS VIDEO -->
+
+            <div id="videoInfo" class="video-info hidden">
+
+                <div class="video-preview">
+
+                    <video id="videoPreview" controls></video>
+
+                </div>
+
+                <div class="video-details">
+
+                    <h3 id="videoName">
+                        video.mp4
+                    </h3>
+
+                    <div class="detail">
+                        <span>Taille</span>
+                        <strong id="videoSize">-</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>Type</span>
+                        <strong id="videoType">-</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>Durée</span>
+                        <strong id="videoDuration">-</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- OPTIONS -->
+
+            <div class="options">
+                <label for="frameInterval">Une frame analysée toutes les :</label>
+                <select id="frameInterval">
+                    <option value="2" selected>2 secondes (rapide)</option>
+                    <option value="1">1 seconde</option>
+                    <option value="0.5">0,5 seconde (précis)</option>
+                </select>
+            </div>
+
+
+            <!-- BOUTON ANALYSER -->
+
+            <button type="button" id="analyzeBtn" class="analyze-button" disabled>
+                <span>🔍</span>
+                Analyser la vidéo
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         ANALYSE DES FRAMES
+    ========================== -->
+
+    <section id="frameAnalysis" class="frame-section hidden">
+
+        <div class="section-title">
+
+            <span>02</span>
+
+            <h2>
+                Analyse frame par frame
+            </h2>
+
+            <p id="analysisStatus">
+                Préparation de l'analyse...
+            </p>
+
+        </div>
+
+
+        <!-- PROGRESS BAR -->
+
+        <div class="progress-container">
+
+            <div class="progress-info">
+
+                <span>
+                    Progression
+                </span>
+
+                <strong id="progressText">
+                    0%
+                </strong>
+
+            </div>
+
+            <div class="progress-bar">
+
+                <div id="progressFill" class="progress-fill"></div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FRAME ACTUELLE -->
+
+        <div class="current-frame-card">
+
+            <div class="frame-display">
+
+                <canvas id="frameCanvas"></canvas>
+
+            </div>
+
+            <div class="frame-information">
+
+                <h3>
+                    Frame analysée
+                </h3>
+
+                <div class="frame-number">
+
+                    <span>
+                        Frame
+                    </span>
+
+                    <strong id="currentFrame">
+                        0 / 0
+                    </strong>
+
+                </div>
+
+                <div class="frame-score">
+
+                    <span>
+                        Score IA de cette frame
+                    </span>
+
+                    <strong id="frameScore">
+                        0%
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- LISTE DES FRAMES -->
+
+        <div class="frames-container">
+
+            <h3>
+                Résultats des frames
+            </h3>
+
+            <div id="framesResults" class="frames-results">
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         RESULTAT FINAL
+    ========================== -->
+
+    <section id="resultSection" class="result-section hidden">
+
+        <div class="section-title">
+
+            <span>03</span>
+
+            <h2>
+                Résultat final
+            </h2>
+
+            <p>
+                Moyenne des scores obtenus sur les frames analysées.
+            </p>
+
+        </div>
+
+
+        <div id="resultCard" class="result-card">
+
+            <!-- SCORE -->
+
+            <div class="final-score">
+
+                <div id="scoreCircle" class="score-circle">
+
+                    <span id="finalScore">
+                        0%
+                    </span>
+
+                </div>
+
+                <p>
+                    Probabilité estimée de contenu IA
+                </p>
+
+            </div>
+
+            <!-- STATUT -->
+
+            <div class="final-status">
+
+                <div id="statusIcon" class="status-icon">
+                    🔎
+                </div>
+
+                <h3 id="statusTitle">
+                    Analyse terminée
+                </h3>
+
+                <p id="statusText">
+                    Résultat de l'analyse.
+                </p>
+
+                <div class="average-info">
+
+                    <span>
+                        Nombre de frames
+                    </span>
+
+                    <strong id="totalFrames">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- AVERTISSEMENT -->
+
+        <div class="warning">
+
+            ⚠️
+
+            <p>
+                Ce résultat est une estimation basée sur
+                l'analyse des frames. Il ne constitue pas
+                une preuve absolue qu'une vidéo est générée
+                ou non par une intelligence artificielle.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         FONCTIONNEMENT
+    ========================== -->
+
+    <section id="fonctionnement" class="how-section">
+
+        <div class="section-title">
+
+            <span>04</span>
+
+            <h2>
+                Comment ça fonctionne ?
+            </h2>
+
+        </div>
+
+        <div class="steps">
+
+            <div class="step">
+
+                <div class="step-number">
+                    01
+                </div>
+
+                <h3>
+                    Upload
+                </h3>
+
+                <p>
+                    L'utilisateur sélectionne une vidéo
+                    depuis son ordinateur.
+                </p>
+
+            </div>
+
+            <div class="step">
+
+                <div class="step-number">
+                    02
+                </div>
+
+                <h3>
+                    Frames
+                </h3>
+
+                <p>
+                    Une frame est prélevée à intervalle
+                    régulier (0,5 à 2 secondes).
+                </p>
+
+            </div>
+
+            <div class="step">
+
+                <div class="step-number">
+                    03
+                </div>
+
+                <h3>
+                    Analyse
+                </h3>
+
+                <p>
+                    Un détecteur IA donne à chaque frame
+                    un score de probabilité IA.
+                </p>
+
+            </div>
+
+            <div class="step">
+
+                <div class="step-number">
+                    04
+                </div>
+
+                <h3>
+                    Moyenne
+                </h3>
+
+                <p>
+                    Les scores sont moyennés pour obtenir
+                    le résultat final et le verdict.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer>
+
+        <p>
+            AI Video Analyzer © 2026
+        </p>
+
+        <p>
+            AI detection is probabilistic.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
